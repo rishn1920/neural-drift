@@ -113,7 +113,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
 
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -196,11 +196,7 @@ const bub=new THREE.Mesh(new THREE.SphereGeometry(2,24,16),new THREE.MeshBasicMa
 const pLight=new THREE.PointLight(0x00e5ff,25,22,2);pLight.position.set(0,2.5,1);pl.add(pLight);
 pl.position.set(0,1.4,0);scene.add(pl);
 
-/* ---------- optional Meshy models: put drone.glb / obs.glb / shard.glb in ./assets (served over http) ---------- */
-const A={},ASSET={drone:{size:3.2,rotY:0},obs:{size:2.8,rotY:0},shard:{size:1.4,rotY:0}}; /* tweak size / rotY (radians) if a Meshy model looks too big or faces the wrong way */
-function fit(o,size,ry=0){const b=new THREE.Box3().setFromObject(o),s=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(s);b.getCenter(c);o.position.sub(c);const p=new THREE.Group();p.add(o);p.scale.setScalar(size/Math.max(s.x,s.y,s.z,.001));p.rotation.y=ry;const w=new THREE.Group();w.add(p);return w}
-const gl=new GLTFLoader();
-['drone','obs','shard'].forEach(n=>gl.load('assets/'+n+'.glb',g=>{A[n]=g.scene;if(n==='drone'){droneProc.visible=false;drone.add(fit(g.scene.clone(true),ASSET.drone.size,ASSET.drone.rotY))}},undefined,()=>{}));
+;
 
 /* ---------- sprite particles ---------- */
 const SP=[];for(let i=0;i<140;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,blending:AD,depthWrite:false,transparent:true}));s.visible=false;s.userData={l:0,m:1,sz:1,v:new THREE.Vector3()};scene.add(s);SP.push(s)}
@@ -236,8 +232,8 @@ const MAT={obs:new THREE.MeshStandardMaterial({color:0x1a0610,emissive:0xff1744,
  edge:new THREE.LineBasicMaterial({color:hdr(0xff1744,1.5)}),shard:new THREE.MeshBasicMaterial({color:hdr(0x00ff88,1.5)}),
  shield:new THREE.MeshBasicMaterial({color:hdr(0xffd600,1.5)}),slow:new THREE.MeshBasicMaterial({color:hdr(0x00e5ff,1.5)}),mag:new THREE.MeshBasicMaterial({color:hdr(0xe040fb,1.5)})};
 function add(kind,l,z,t){const g=new THREE.Group();let spin=false;
- if(kind==='obs'){const c=R()<.5;if(A.obs)g.add(fit(A.obs.clone(true),ASSET.obs.size,ASSET.obs.rotY));else{g.add(new THREE.Mesh(c?GC:GB,MAT.obs),new THREE.LineSegments(c?EC:EB,MAT.edge));spin=c}}
- else if(kind==='shard'){if(A.shard)g.add(fit(A.shard.clone(true),ASSET.shard.size,ASSET.shard.rotY));else{const m=new THREE.Mesh(GS,MAT.shard);m.scale.y=1.5;g.add(m)}}
+ if(kind==='obs'){const c=R()<.5;g.add(new THREE.Mesh(c?GC:GB,MAT.obs),new THREE.LineSegments(c?EC:EB,MAT.edge));spin=c}
+ else if(kind==='shard'){const m=new THREE.Mesh(GS,MAT.shard);m.scale.y=1.5;g.add(m)}
  else g.add(new THREE.Mesh(GP,MAT[t]));
  g.position.set(LANES[l],kind==='obs'?1.4:1.3,z);scene.add(g);ents.push({k:kind,m:g,t,spin,ph:R()*6,done:false,pass:false})}
 function row(){const w=S.wave,o=[S.safe-1,S.safe,S.safe+1].filter(l=>l>=0&&l<3),s=o[R()*o.length|0];S.safe=s;
